@@ -25,7 +25,6 @@
       "Bash(nc:*)",
       "Bash(scp:*)",
       "Bash(ssh:*)",
-      "Bash(git push:*)",
       "Bash(git reset --hard:*)",
       "Bash(git clean:*)",
       "Bash(npx skills:*)",
