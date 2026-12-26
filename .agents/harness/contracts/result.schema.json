@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Delegated task result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "role",
+    "status",
+    "evidence",
+    "risks",
+    "remaining_actions",
+    "role_data"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role": {
+      "enum": [
+        "scout",
+        "builder",
+        "verifier",
+        "auditor",
+        "code_reviewer",
+        "ui_ux_reviewer",
+        "security_reviewer",
+        "database_reviewer",
+        "code_optimizer"
+      ]
+    },
+    "status": {
+      "enum": [
+        "done",
+        "blocked",
+        "fail"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "ref",
+          "observation"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "file",
+              "command",
+              "source",
+              "observation"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exit_status": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "criterion_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "remaining_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "role_data": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "role": {
+            "const": "scout"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "role_data": {
+            "type": "object",
+            "required": [
+              "affected_files",
+              "dependencies",
+              "unknowns",
+              "plan"
+            ],
+            "properties": {
+              "affected_files": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "dependencies": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unknowns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "plan": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "role": {
+            "const": "builder"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "role_data": {
+            "type": "object",
+            "required": [
+              "changed_paths",
+              "behavior",
+              "checks",
+              "not_run"
+            ],
+            "properties": {
+              "changed_paths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "behavior": {
+                "type": "string"
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "command",
+                    "exit_status",
+                    "result"
+                  ],
+                  "properties": {
+                    "command": {
+                      "type": "string"
+                    },
+                    "exit_status": {
+                      "type": "integer"
+                    },
+                    "result": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "not_run": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "role": {
+            "const": "verifier"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "role_data": {
+            "type": "object",
+            "required": [
+              "verdict",
+              "criteria",
+              "checks",
+              "residual_risk"
+            ],
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "pass",
+                  "fail"
+                ]
+              },
+              "criteria": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "passed",
+                    "evidence_refs"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "passed": {
+                      "type": "boolean"
+                    },
+                    "evidence_refs": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "command",
+                    "exit_status",
+                    "result"
+                  ],
+                  "properties": {
+                    "command": {
+                      "type": "string"
+                    },
+                    "exit_status": {
+                      "type": "integer"
+                    },
+                    "result": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "residual_risk": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "role": {
+            "const": "auditor"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "role_data": {
+            "type": "object",
+            "required": [
+              "verdict",
+              "boundary",
+              "findings",
+              "residual_risk"
+            ],
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "pass",
+                  "fail"
+                ]
+              },
+              "boundary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "findings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "residual_risk": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "role": {
+            "enum": [
+              "code_reviewer",
+              "ui_ux_reviewer",
+              "security_reviewer",
+              "database_reviewer",
+              "code_optimizer"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "role_data": {
+            "type": "object",
+            "required": ["verdict", "focus", "findings", "residual_risk"],
+            "properties": {
+              "verdict": { "enum": ["pass", "fail"] },
+              "focus": { "type": "string", "minLength": 1 },
+              "findings": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+              "residual_risk": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ]
+}

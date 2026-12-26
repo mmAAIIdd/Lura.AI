@@ -1,0 +1,48 @@
+{
+  "name": "coding-agent-module",
+  "version": 1,
+  "kind": "product-development-module",
+  "entrypoint": ".agents/harness/AGENTS.md",
+  "core": ".agents/harness",
+  "skills": ".agents/skills",
+  "native_providers": [
+    "codex",
+    "claude",
+    "gemini"
+  ],
+  "default_mode": "native-subagents",
+  "optional_extensions": {
+    "codex_runtime": "--with-runtime"
+  },
+  "product_context_directory": "project-context",
+  "product_context": [
+    "PROJECT.md",
+    "HANDOFF.md",
+    "DECISIONS.md",
+    "CHANGES.md"
+  ],
+  "skill_catalog": [
+    "api-contracts",
+    "architecture-design",
+    "ci-release",
+    "code-review",
+    "data-migration",
+    "database-design",
+    "debugging",
+    "dependency-upgrades",
+    "documentation-change",
+    "frontend-design",
+    "gh-fix-ci",
+    "interface-implementation",
+    "performance-reliability",
+    "planning",
+    "playwright-cli",
+    "security-review",
+    "service-observability",
+    "supabase",
+    "supabase-postgres-best-practices",
+    "testing-strategy",
+    "ui-ux-review",
+    "verification"
+  ]
+}

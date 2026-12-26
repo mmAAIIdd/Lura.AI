@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "roles": {
+    "scout": {
+      "description": "Read-only discovery of affected code, contracts, dependencies, and a small plan.",
+      "capabilities": [
+        "read",
+        "search",
+        "diff"
+      ],
+      "claude": {
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob"
+        ],
+        "model": "haiku",
+        "effort": "medium",
+        "maxTurns": 25,
+        "permissionMode": "plan"
+      },
+      "gemini": {
+        "tools": [
+          "read_file",
+          "grep_search",
+          "glob"
+        ]
+      },
+      "codex": {
+        "features": {
+          "apps": false,
+          "memories": false,
+          "plugins": false,
+          "request_permissions_tool": false
+        },
+        "onward_delegation": "instruction_only"
+      }
+    },
+    "builder": {
+      "description": "Scoped implementation and implementation-related tests.",
+      "capabilities": [
+        "read",
+        "search",
+        "diff",
+        "edit",
+        "execute_checks"
+      ],
+      "claude": {
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob",
+          "Edit",
+          "Write",
+          "Bash"
+        ],
+        "model": "sonnet",
+        "effort": "medium",
+        "permissionMode": "default"
+      },
+      "gemini": {
+        "tools": [
+          "read_file",
+          "grep_search",
+          "glob",
+          "replace",
+          "write_file",
+          "run_shell_command"
+        ]
+      },
+      "codex": {
+        "onward_delegation": "instruction_only"
+      }
+    },
+    "verifier": {
+      "description": "Independent criterion-by-criterion review that runs the project checks and opens the running app.",
+      "capabilities": [
+        "read",
+        "search",
+        "diff"
+      ],
+      "claude": {
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob",
+          "Bash",
+          "mcp__Claude_Browser__preview_start",
+          "mcp__Claude_Browser__navigate",
+          "mcp__Claude_Browser__read_page",
+          "mcp__Claude_Browser__find",
+          "mcp__Claude_Browser__computer",
+          "mcp__Claude_Browser__form_input",
+          "mcp__Claude_Browser__javascript_tool",
+          "mcp__Claude_Browser__resize_window",
+          "mcp__Claude_Browser__read_console_messages",
+          "mcp__playwright__browser_navigate",
+          "mcp__playwright__browser_snapshot",
+          "mcp__playwright__browser_click",
+          "mcp__playwright__browser_type",
+          "mcp__playwright__browser_select_option",
+          "mcp__playwright__browser_press_key",
+          "mcp__playwright__browser_handle_dialog",
+          "mcp__playwright__browser_evaluate",
+          "mcp__playwright__browser_resize",
+          "mcp__playwright__browser_take_screenshot",
+          "mcp__playwright__browser_console_messages",
+          "mcp__playwright__browser_wait_for"
+        ],
+        "model": "sonnet",
+        "effort": "medium",
+        "maxTurns": 40,
+        "permissionMode": "default",
+        "extra_capabilities": [
+          "execute_checks"
+        ]
+      },
+      "gemini": {
+        "tools": [
+          "read_file",
+          "grep_search",
+          "glob"
+        ]
+      },
+      "codex": {
+        "features": {
+          "apps": false,
+          "memories": false,
+          "plugins": false,
+          "request_permissions_tool": false
+        },
+        "onward_delegation": "instruction_only"
+      }
+    },
+    "auditor": {
+      "description": "Read-only second-line review of a material security or architectural risk boundary.",
+      "capabilities": [
+        "read",
+        "search",
+        "diff"
+      ],
+      "claude": {
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob"
+        ],
+        "model": "opus",
+        "effort": "high",
+        "maxTurns": 30,
+        "permissionMode": "plan"
+      },
+      "gemini": {
+        "tools": [
+          "read_file",
+          "grep_search",
+          "glob"
+        ]
+      },
+      "codex": {
+        "features": {
+          "apps": false,
+          "memories": false,
+          "plugins": false,
+          "request_permissions_tool": false
+        },
+        "onward_delegation": "instruction_only"
+      }
+    },
+    "code_reviewer": {
+      "description": "Optional independent review of code correctness and maintainability risks.",
+      "capabilities": [
+        "read",
+        "search",
+        "diff"
+      ],
+      "claude": {
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob"
+        ],
+        "model": "opus",
+        "effort": "medium",
+        "maxTurns": 30,
+        "permissionMode": "plan"
+      },
+      "gemini": {
+        "tools": [
+          "read_file",
+          "grep_search",
+          "glob"
+        ]
+      },
+      "codex": {
+        "features": {
+          "apps": false,
+          "memories": false,
+          "plugins": false,
+          "request_permissions_tool": false
+        },
+        "onward_delegation": "instruction_only"
+      }
+    },
+    "ui_ux_reviewer": {
+      "description": "Optional review of rendered UI flows, interaction states, and accessibility evidence.",
+      "capabilities": [
+        "read",
+        "search",
+        "diff"
+      ],
+      "claude": {
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob"
+        ],
+        "model": "sonnet",
+        "effort": "medium",
+        "maxTurns": 25,
+        "permissionMode": "plan"
+      },
+      "gemini": {
+        "tools": [
+          "read_file",
+          "grep_search",
+          "glob"
+        ]
+      },
+      "codex": {
+        "features": {
+          "apps": false,
+          "memories": false,
+          "plugins": false,
+          "request_permissions_tool": false
+        },
+        "onward_delegation": "instruction_only"
+      }
+    },
+    "security_reviewer": {
+      "description": "Optional focused review of untrusted inputs, authorization, and sensitive data.",
+      "capabilities": [
+        "read",
+        "search",
+        "diff"
+      ],
+      "claude": {
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob"
+        ],
+        "model": "opus",
+        "effort": "high",
+        "maxTurns": 30,
+        "permissionMode": "plan"
+      },
+      "gemini": {
+        "tools": [
+          "read_file",
+          "grep_search",
+          "glob"
+        ]
+      },
+      "codex": {
+        "features": {
+          "apps": false,
+          "memories": false,
+          "plugins": false,
+          "request_permissions_tool": false
+        },
+        "onward_delegation": "instruction_only"
+      }
+    },
+    "database_reviewer": {
+      "description": "Optional review of data integrity, queries, transactions, and migration risks.",
+      "capabilities": [
+        "read",
+        "search",
+        "diff"
+      ],
+      "claude": {
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob"
+        ],
+        "model": "opus",
+        "effort": "high",
+        "maxTurns": 30,
+        "permissionMode": "plan"
+      },
+      "gemini": {
+        "tools": [
+          "read_file",
+          "grep_search",
+          "glob"
+        ]
+      },
+      "codex": {
+        "features": {
+          "apps": false,
+          "memories": false,
+          "plugins": false,
+          "request_permissions_tool": false
+        },
+        "onward_delegation": "instruction_only"
+      }
+    },
+    "code_optimizer": {
+      "description": "Optional measured performance analysis and optimization proposals, without edits.",
+      "capabilities": [
+        "read",
+        "search",
+        "diff"
+      ],
+      "claude": {
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob"
+        ],
+        "model": "opus",
+        "effort": "high",
+        "maxTurns": 30,
+        "permissionMode": "plan"
+      },
+      "gemini": {
+        "tools": [
+          "read_file",
+          "grep_search",
+          "glob"
+        ]
+      },
+      "codex": {
+        "features": {
+          "apps": false,
+          "memories": false,
+          "plugins": false,
+          "request_permissions_tool": false
+        },
+        "onward_delegation": "instruction_only"
+      }
+    }
+  }
+}

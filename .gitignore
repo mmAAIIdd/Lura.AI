@@ -88,3 +88,10 @@ desktop.ini
 # skills that the developer agents in .claude/agents/ load, and they have to
 # travel with the repository. Only settings.local.json stays machine-local.
 # ---------------------------------------------------------------------------
+
+# Secrets stay out of Git; .env.example lists the names
+.env
+.env.*
+!.env.example
+# Browser check output
+.playwright-mcp/

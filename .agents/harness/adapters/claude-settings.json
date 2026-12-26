@@ -1,0 +1,41 @@
+{
+  "env": {
+    "CLAUDE_CODE_GLOB_HIDDEN": "false",
+    "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "5",
+    "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS": "5",
+    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node .agents/harness/scripts/run-checks.mjs)",
+      "Bash(node .agents/harness/scripts/run-checks.mjs --list)"
+    ],
+    "ask": [
+      "Edit(/.agents/checks.json)",
+      "Edit(/.agents/harness/**)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(!.env.example)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(./.npmrc)",
+      "Read(./secrets/**)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.agents/harness/scripts/hook-checks.mjs"], "timeout": 30 }] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Bash|PowerShell", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.agents/harness/scripts/hook-guard.mjs"], "timeout": 15 }] }
+    ],
+    "SubagentStop": [
+      { "matcher": "builder", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.agents/harness/scripts/hook-checks.mjs"], "timeout": 600, "statusMessage": "Running project checks" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.agents/harness/scripts/hook-checks.mjs"], "timeout": 600, "statusMessage": "Running project checks" }] }
+    ]
+  }
+}

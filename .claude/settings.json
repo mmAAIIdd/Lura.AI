@@ -31,13 +31,19 @@
       "Bash(npx skills:*)",
       "Bash(npm publish:*)",
       "Bash(npm install -g:*)",
-      "Bash(docker compose down:*)"
+      "Bash(docker compose down:*)",
+      "Read(./.env.*)",
+      "Read(!.env.example)",
+      "Read(./.npmrc)",
+      "Read(./secrets/**)"
     ],
     "ask": [
       "Bash(npm install:*)",
       "Bash(pip install:*)",
       "Bash(alembic:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Edit(/.agents/checks.json)",
+      "Edit(/.agents/harness/**)"
     ],
     "allow": [
       "Bash(python -m pytest:*)",
@@ -50,7 +56,9 @@
       "Bash(git show:*)",
       "Bash(docker compose up:*)",
       "Bash(docker compose logs:*)",
-      "Bash(docker compose ps:*)"
+      "Bash(docker compose ps:*)",
+      "Bash(node .agents/harness/scripts/run-checks.mjs)",
+      "Bash(node .agents/harness/scripts/run-checks.mjs --list)"
     ]
   },
   "enableAllProjectMcpServers": false,
@@ -58,19 +66,69 @@
     "supabase"
   ],
   "disableClaudeAiConnectors": true,
+  "env": {
+    "CLAUDE_CODE_GLOB_HIDDEN": "false",
+    "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "5",
+    "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS": "5",
+    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1"
+  },
   "hooks": {
-    "PreToolUse": [
+    "SessionStart": [
       {
-        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
         "hooks": [
           {
             "type": "command",
             "command": "node",
             "args": [
-              ".claude/hooks/restrict-write-scope.mjs"
+              "${CLAUDE_PROJECT_DIR}/.agents/harness/scripts/hook-checks.mjs"
             ],
-            "timeout": 15,
-            "statusMessage": "Checking agent write scope"
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.agents/harness/scripts/hook-guard.mjs"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "builder",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.agents/harness/scripts/hook-checks.mjs"
+            ],
+            "timeout": 600,
+            "statusMessage": "Running project checks"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.agents/harness/scripts/hook-checks.mjs"
+            ],
+            "timeout": 600,
+            "statusMessage": "Running project checks"
           }
         ]
       }
