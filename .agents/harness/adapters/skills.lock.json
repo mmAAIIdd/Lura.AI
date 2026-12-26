@@ -193,7 +193,7 @@
     {
       "path": ".agents/skills/gh-fix-ci/SKILL.md",
       "source_sha256": "7b326b4a2f0f5f85122144628ec02077e48841e0e0e82efce88b3415bcfb7c26",
-      "sha256": "cf44965158d6969514db3f8ba39b2df61e3e7506694baa29e8aeadec69568973"
+      "sha256": "a45e493ce423eb213457f0862e58b137fcae869ea8bbd4686b69faee560eb165"
     },
     {
       "path": ".agents/skills/gh-fix-ci/scripts/inspect_pr_checks.py",

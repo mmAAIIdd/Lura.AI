@@ -25,6 +25,10 @@ Read a Skill before the work it guides: `frontend-design` (when installed) befor
 
 `node .agents/harness/scripts/run-checks.mjs` runs the project checks. `--list` names them, and exit 3 means none ran. Claude Code hooks run it after a change; in other clients run it before you report. When the product has no check for changed behavior, add one to its test, lint or typecheck script. Never read secret files; use the names in `.env.example`.
 
+## Commit and push
+
+When the checks and the review pass and project memory is up to date, commit the files of this task and push the current branch yourself; the user does not have to ask. Skip the step that the project cannot do, such as a push without a remote.
+
 ## Project memory
 
 Only root writes the product's `project-context/` files. Before closing a product behavior change, record its outcome and verification in `CHANGES.md` and replace `HANDOFF.md` with the working revision or path, result and next action or outstanding check. Update `PROJECT.md` when you learn an entrypoint, module boundary or working check command. Use `DECISIONS.md` for lasting choices and their reasons. If writes are unavailable, give the handoff in the response. Read older history on demand. Omit secrets and transcripts. Keep the four templates unchanged during module maintenance.

@@ -15,4 +15,4 @@ The user asked for the delegated route, so use it even if the task looks small. 
 5. Give a fresh `verifier` the criteria, the changed paths and the URL. Do not include Builder's conclusions.
 6. Add `auditor` or one specialist only for a material risk that the task contains.
 7. If a criterion fails, send Builder one bounded repair and ask the same Verifier to recheck the failed criteria. Stop after two repair cycles.
-8. Update `project-context/CHANGES.md` and `HANDOFF.md`. Report which subagents ran, each criterion's result, and anything not checked.
+8. Update `project-context/CHANGES.md` and `HANDOFF.md`, then commit and push the current branch. Report which subagents ran, each criterion's result, and anything not checked.

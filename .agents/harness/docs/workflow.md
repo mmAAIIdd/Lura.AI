@@ -20,7 +20,7 @@ When a request leaves something undecided, root chooses, records the choice in `
 4. **Verify.** Start the app when a criterion concerns what the user sees. Give a fresh `verifier` the criteria and the location of the change, without your conclusions. Attach `ui-ux-review` for a new or redesigned screen.
 5. **Review the risk.** Choose one reviewer from the table below and run it at the same time as the verifier. Add a second only for a second, separate risk.
 6. **Repair.** Fix the concrete failure. Then ask the same verifier to recheck only the failed criteria, which costs less than a new one. Repeat a risk review only when its boundary changed. Stop after two repair cycles and report what remains.
-7. **Close.** Update `project-context/` and report each criterion, plus anything not checked.
+7. **Close.** Update `project-context/`, commit and push the current branch, and report each criterion, plus anything not checked.
 
 | Risk in the change | Reviewer |
 | --- | --- |
