@@ -1,0 +1,5 @@
+# The agent module compares files byte for byte, so Windows must not rewrite line endings
+.agents/** text=auto eol=lf
+.claude/** text=auto eol=lf
+.codex/** text=auto eol=lf
+.gemini/** text=auto eol=lf
