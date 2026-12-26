@@ -6,23 +6,22 @@ import { ChevronIcon } from "@/components/studio/icons";
 import { cx } from "@/lib/studio/cx";
 
 /**
- * Раздел левой колонки: заголовок, который сворачивает содержимое, короткая
- * подпись и действия раздела.
+ * Раздел левой колонки: заголовок, который сворачивает содержимое, и
+ * действия раздела.
  *
- * Разделов три — материалы, разборы, файлы проекта, — и на невысоком экране
- * все сразу не помещаются: свернуть ненужный сейчас удобнее, чем прокручивать
+ * Разделов два — разборы и файлы, — и на невысоком экране они
+ * целиком не помещаются: свернуть ненужный сейчас удобнее, чем прокручивать
  * мимо него.
  */
 
 type Props = {
   title: string;
-  meta?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   defaultOpen?: boolean;
 };
 
-export function SideSection({ title, meta, actions, children, defaultOpen = true }: Props) {
+export function SideSection({ title, actions, children, defaultOpen = true }: Props) {
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
 
@@ -36,13 +35,12 @@ export function SideSection({ title, meta, actions, children, defaultOpen = true
             aria-controls={`${id}-body`}
             onClick={() => setOpen((value) => !value)}
           >
+            {title}
             <span className={cx("st-side-caret", open && "is-open")} aria-hidden="true">
               <ChevronIcon />
             </span>
-            {title}
           </button>
         </h2>
-        {meta ? <span className="st-side-meta">{meta}</span> : null}
         {actions ? <div className="st-side-actions">{actions}</div> : null}
       </div>
       <div className="st-side-body" id={`${id}-body`} hidden={!open}>

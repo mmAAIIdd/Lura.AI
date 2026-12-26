@@ -178,6 +178,93 @@ export function FilePlusIcon(props: Props) {
   );
 }
 
+export function TagIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+      <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+    </Glyph>
+  );
+}
+
+export function ComplaintIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      <path d="M12 7v2" />
+      <path d="M12 13h.01" />
+    </Glyph>
+  );
+}
+
+export function DropIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M16 17h6v-6" />
+      <path d="m22 17-8.5-8.5-5 5L2 7" />
+    </Glyph>
+  );
+}
+
+export function CompareIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+      <path d="M18 17V9" />
+      <path d="M13 17V5" />
+      <path d="M8 17v-3" />
+    </Glyph>
+  );
+}
+
+export function MoonIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    </Glyph>
+  );
+}
+
+export function SunIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2" />
+      <path d="M12 20v2" />
+      <path d="m4.93 4.93 1.41 1.41" />
+      <path d="m17.66 17.66 1.41 1.41" />
+      <path d="M2 12h2" />
+      <path d="M20 12h2" />
+      <path d="m6.34 17.66-1.41 1.41" />
+      <path d="m19.07 4.93-1.41 1.41" />
+    </Glyph>
+  );
+}
+
+export function FolderIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+    </Glyph>
+  );
+}
+
+export function FolderOpenIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+    </Glyph>
+  );
+}
+
+export function ChatIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+    </Glyph>
+  );
+}
+
 export function FolderPlusIcon(props: Props) {
   return (
     <Glyph {...props}>

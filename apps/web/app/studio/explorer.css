@@ -43,7 +43,7 @@
   gap: 10px;
   padding: 0 12px;
   border: 1px solid var(--st-line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--st-bg);
   color: var(--st-ink);
   font-size: 14px;
@@ -69,16 +69,15 @@
 .st-tree-root {
   display: flex;
   width: 100%;
+  min-height: 34px;
   align-items: center;
-  gap: 4px;
-  padding: 5px 6px;
+  gap: 10px;
+  padding: 0 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
   color: var(--st-ink);
-  font-size: 12.5px;
-  font-weight: 680;
-  letter-spacing: .02em;
+  font-size: 14px;
   text-align: left;
 }
 .st-tree-root:hover { background: var(--st-hover); }
@@ -90,52 +89,44 @@
   align-items: center;
   gap: 2px;
   padding-right: 4px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 .st-tree-row:hover { background: var(--st-hover); }
-.st-tree-row.is-on { background: var(--st-accent-soft); }
-.st-tree-row.is-on .st-tree-name { color: var(--st-accent); font-weight: 560; }
+.st-tree-row.is-on { background: var(--st-selected); }
+/* Папка выбрана как место для новых файлов, но на экране открыта не она. */
+.st-tree-row.is-target { background: var(--st-hover); }
 
 .st-tree-main {
   display: flex;
   min-width: 0;
   flex: 1 1 auto;
+  min-height: 34px;
   align-items: center;
-  gap: 4px;
-  padding: 5px 0;
+  gap: 10px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--st-ink);
-  font-size: 13px;
+  font-size: 14px;
   text-align: left;
 }
 .st-tree-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Стрелка папки поворачивается, у файла её место остаётся пустым — иначе
-   имена файлов и папок съезжают друг относительно друга. */
-.st-tree-caret {
-  display: grid;
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-  place-items: center;
-  color: var(--st-muted-soft);
-  transform: rotate(-90deg);
-  transition: transform .12s ease;
-}
-.st-tree-caret.is-open { transform: rotate(0deg); }
-.st-tree-caret svg { width: 14px; height: 14px; stroke-width: 2.6; }
+.st-tree-icon { display: grid; width: 18px; height: 18px; flex: 0 0 auto; place-items: center; color: var(--st-muted); }
+.st-tree-icon svg { width: 18px; height: 18px; stroke-width: 2; }
 
 .st-tree-tools { display: none; flex: 0 0 auto; gap: 1px; }
 .st-tree-row:hover .st-tree-tools,
-.st-tree-row.is-on .st-tree-tools { display: flex; }
+.st-tree-row.is-on .st-tree-tools,
+.st-tree-row.is-target .st-tree-tools,
+.st-tree-row:has(:focus-visible) .st-tree-tools { display: flex; }
 .st-tree-tools button {
   display: grid;
   width: 28px;
   height: 28px;
   place-items: center;
   border: 0;
-  border-radius: 5px;
+  border-radius: 6px;
   background: transparent;
   color: var(--st-muted);
 }
@@ -146,7 +137,7 @@
   width: 100%;
   padding: 4px 6px;
   border: 1px solid var(--st-accent);
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--st-bg);
   color: var(--st-ink);
   font-size: 13px;
@@ -162,7 +153,7 @@
   margin: 0;
   padding: 8px 10px 8px 14px;
   border-top: 1px solid var(--st-line);
-  background: #fdf2f0;
+  background: var(--st-danger-soft);
   color: var(--st-danger);
   font-size: 12.5px;
 }
@@ -178,7 +169,7 @@
   overflow-x: auto;
   overflow-y: hidden;
   border-bottom: 1px solid var(--st-line);
-  background: var(--st-panel);
+  background: var(--st-side);
   scrollbar-width: thin;
 }
 
@@ -249,7 +240,7 @@
 
 /* ---------- Открытый файл ---------- */
 
-.st-file { display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 100%; min-height: 0; }
+.st-file { display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 100%; min-height: 0; background: var(--st-bg); }
 /* Скрытая вкладка остаётся в разметке ради несохранённой правки; display у
    класса перебил бы встроенное правило для hidden. */
 .st-file[hidden] { display: none; }
@@ -282,8 +273,8 @@
 .st-file-tools button:hover:not(:disabled) { border-color: var(--st-muted-soft); }
 .st-file-tools button:disabled { color: var(--st-muted-soft); }
 .st-file-tools svg { width: 16px; height: 16px; stroke-width: 2.25; }
-.st-file-primary { border-color: var(--st-accent); background: var(--st-accent); color: #ffffff; }
-.st-file-primary:hover:not(:disabled) { border-color: #1550bd; background: #1550bd; }
+.st-file-primary { border-color: var(--st-accent); background: var(--st-accent); color: var(--st-on-accent); }
+.st-file-primary:hover:not(:disabled) { border-color: var(--st-accent-hover); background: var(--st-accent-hover); }
 
 .st-file-body { min-height: 0; padding: 0 20px 28px; overflow: auto; }
 .st-file-editor {
@@ -312,7 +303,7 @@
 .st-verdict-head button { margin-left: auto; border: 0; background: transparent; color: var(--st-muted); }
 .st-verdict-head button svg { width: 15px; height: 15px; stroke-width: 2.4; }
 .st-verdict.is-ok .st-verdict-head { color: var(--st-ok); }
-.st-verdict.is-warning .st-verdict-head { color: #92400e; }
+.st-verdict.is-warning .st-verdict-head { color: var(--st-warn); }
 .st-verdict.is-error .st-verdict-head { color: var(--st-danger); }
 
 .st-verdict ul { display: grid; gap: 5px; margin: 9px 0 0; padding: 0; list-style: none; }
@@ -328,6 +319,6 @@
   border-radius: 50%;
 }
 .st-verdict li.is-ok::before { background: var(--st-ok); }
-.st-verdict li.is-warning::before { background: #d97706; }
+.st-verdict li.is-warning::before { background: var(--st-hypo); }
 .st-verdict li.is-error::before { background: var(--st-danger); }
 .st-verdict li em { color: var(--st-muted-soft); font-size: 12px; font-style: normal; }

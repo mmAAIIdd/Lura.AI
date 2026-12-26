@@ -4,21 +4,20 @@
    колонки, шапка разбора и пустой центр. Шкала отступов — 8, 12, 16, 24, 32;
    основной текст 16/24, подписи 14/20, заголовок состояния 24/32.
 
-   Границы здесь видимые, а не намёком: три колонки без отчёркнутых краёв и с
-   почти одинаковым фоном сливались в одно светлое поле, и глазу не за что
-   было зацепиться. */
+   Левая колонка — список строк «знак и подпись» одной высоты. Линий внутри
+   неё нет: разделы отделяет воздух и серая подпись. */
 
 /* ---------- Кнопки ---------- */
 
 .st-btn {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 36px;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 0 16px;
   border: 1px solid var(--st-line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--st-bg);
   color: var(--st-ink);
   font-size: 14px;
@@ -30,8 +29,8 @@
 .st-btn svg { width: 18px; height: 18px; flex: 0 0 auto; stroke-width: 2; }
 .st-btn-block { width: 100%; }
 .st-btn-lg { min-height: 44px; padding: 0 24px; font-size: 16px; }
-.st-btn-primary { border-color: var(--st-accent); background: var(--st-accent); color: #ffffff; }
-.st-btn-primary:hover:not(:disabled) { border-color: #1550bd; background: #1550bd; }
+.st-btn-primary { border-color: var(--st-accent); background: var(--st-accent); color: var(--st-on-accent); }
+.st-btn-primary:hover:not(:disabled) { border-color: var(--st-accent-hover); background: var(--st-accent-hover); }
 .st-btn-secondary:hover:not(:disabled) { border-color: var(--st-accent); color: var(--st-accent); background: var(--st-accent-soft); }
 
 .st-link {
@@ -43,17 +42,19 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.st-link:hover { color: #1550bd; }
+.st-link:hover { color: var(--st-accent-hover); }
 
-/* Переключатель режима у поля ввода: подписан словом, а не значком. */
+/* Режим отчёта у поля ввода: знак и слово, включённый залит цветом. */
+.st-mode svg { width: 16px; height: 16px; stroke-width: 2.25; }
 .st-mode {
   display: inline-flex;
+  gap: 6px;
   min-height: 36px;
   flex: 0 0 auto;
   align-items: center;
-  padding: 0 14px;
+  padding: 0 12px 0 10px;
   border: 1px solid var(--st-line);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--st-bg);
   color: var(--st-muted);
   font-size: 13px;
@@ -61,7 +62,7 @@
   transition: background-color .12s ease, border-color .12s ease, color .12s ease;
 }
 .st-mode:hover:not(:disabled) { border-color: var(--st-accent); color: var(--st-accent); }
-.st-mode.is-on { border-color: var(--st-accent); background: var(--st-accent); color: #ffffff; }
+.st-mode.is-on { border-color: var(--st-accent); background: var(--st-accent); color: var(--st-on-accent); }
 
 /* ---------- Подсказки ----------
 
@@ -78,8 +79,8 @@
   z-index: 30;
   padding: 4px 8px;
   border-radius: 6px;
-  background: #1f2329;
-  color: #ffffff;
+  background: var(--st-ink);
+  color: var(--st-bg);
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
@@ -104,70 +105,89 @@
 
 .st-side {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
-  border-right: 1px solid var(--st-line);
-  background: var(--st-panel);
+  background: var(--st-side);
 }
 
 .st-side-top {
   display: flex;
   height: 52px;
   align-items: center;
-  gap: 8px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--st-line);
+  gap: 10px;
+  padding: 0 18px;
   font-size: 16px;
-  font-weight: 680;
+  font-weight: 640;
   letter-spacing: -.02em;
 }
 .st-side-top .st-brand-logo { width: 22px; height: 22px; flex: 0 0 auto; color: var(--st-accent); }
 
+.st-nav { display: grid; gap: 2px; padding: 4px 10px 8px; }
+.st-nav-foot { padding: 8px 10px; border-top: 1px solid var(--st-line); }
+.st-nav-item {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--st-ink);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+.st-nav-item svg { width: 18px; height: 18px; flex: 0 0 auto; stroke-width: 2; }
+.st-nav-item:hover:not(:disabled) { background: var(--st-hover); }
+.st-nav-item.is-on { background: var(--st-selected); }
+.st-nav-count { margin-left: auto; color: var(--st-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
 .st-side-scroll { min-height: 0; overflow-y: auto; padding-bottom: 16px; }
 
-.st-side-section + .st-side-section { border-top: 1px solid var(--st-line); }
-
-/* Шапка раздела — светлее содержимого и с чертой снизу: без этого разделы
-   читались одним длинным списком. */
 .st-side-head {
   position: sticky;
   top: 0;
   z-index: 2;
   display: flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  padding: 2px 8px 2px 4px;
-  border-bottom: 1px solid var(--st-line-soft);
-  background: var(--st-panel);
-}
-.st-side-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .01em; line-height: 18px; }
-.st-side-title button {
-  display: flex;
-  width: 100%;
   min-height: 36px;
   align-items: center;
+  margin-top: 12px;
+  padding: 0 10px;
+  background: var(--st-side);
+}
+/* Меню «Создать» выпадает из шапки раздела и должно лечь поверх соседних. */
+.st-side-head:focus-within { z-index: 3; }
+.st-side-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 13px; font-weight: 500; line-height: 18px; }
+.st-side-title button {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
   gap: 4px;
-  padding: 0 4px;
+  padding: 0 8px;
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--st-ink);
+  color: var(--st-muted-soft);
   font: inherit;
   text-align: left;
 }
-.st-side-title button:hover { background: var(--st-hover); }
-.st-side-caret { display: grid; width: 20px; height: 20px; place-items: center; color: var(--st-muted); transition: transform .12s ease; transform: rotate(-90deg); }
+.st-side-title button:hover { color: var(--st-ink); }
+/* Стрелка видна под курсором, с клавиатуры и у свёрнутого раздела. */
+.st-side-caret { display: grid; width: 16px; height: 16px; place-items: center; opacity: 0; transition: transform .12s ease, opacity .12s ease; transform: rotate(-90deg); }
 .st-side-caret.is-open { transform: none; }
-.st-side-caret svg { width: 16px; height: 16px; stroke-width: 2.25; }
+.st-side-title button:hover .st-side-caret,
+.st-side-title button:focus-visible .st-side-caret,
+.st-side-section.is-closed .st-side-caret { opacity: 1; }
+.st-side-caret svg { width: 14px; height: 14px; stroke-width: 2.6; }
 
-.st-side-meta { flex: 0 0 auto; color: var(--st-muted); font-size: 12px; line-height: 16px; white-space: nowrap; }
 .st-side-actions { display: flex; flex: 0 0 auto; gap: 4px; }
 .st-side-icon {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border: 0;
   border-radius: 8px;
@@ -177,8 +197,8 @@
 .st-side-icon:hover:not(:disabled) { background: var(--st-hover); color: var(--st-ink); }
 .st-side-icon svg { width: 18px; height: 18px; stroke-width: 2; }
 
-.st-side-body { padding: 8px 10px 12px; }
-.st-side-empty { margin: 4px 4px 0; color: var(--st-muted); font-size: 13px; line-height: 20px; }
+.st-side-body { padding: 0 10px; }
+.st-side-empty { margin: 2px 8px 0; color: var(--st-muted-soft); font-size: 13px; line-height: 20px; }
 
 @keyframes st-pulse { 50% { opacity: .3; } }
 
@@ -192,7 +212,7 @@
   margin: 0 0 8px;
   padding: 0 10px;
   border: 1px solid var(--st-line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--st-bg);
 }
 .st-side-search:focus-within { border-color: var(--st-accent); }
@@ -203,33 +223,37 @@
 .st-side-search button svg { width: 14px; height: 14px; stroke-width: 2.6; }
 
 .st-runs { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.st-run { display: flex; align-items: center; border-radius: 8px; }
+.st-run { display: flex; min-width: 0; align-items: center; border-radius: 8px; }
 .st-run:hover { background: var(--st-hover); }
-.st-run.is-active { background: var(--st-accent-soft); box-shadow: inset 2px 0 0 var(--st-accent); }
+.st-run.is-active { background: var(--st-selected); }
+/* Открыты материалы — выделена их строка, а не две сразу. */
+.st-nav:has(.is-on) ~ .st-side-scroll .st-run.is-active:not(:hover) { background: transparent; }
 .st-run-open {
-  display: grid;
+  display: flex;
   min-width: 0;
+  min-height: 36px;
   flex: 1 1 auto;
-  gap: 2px;
-  padding: 8px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
   border: 0;
   background: transparent;
   color: var(--st-ink);
   font: inherit;
   text-align: left;
 }
-.st-run-title { overflow: hidden; font-size: 14px; font-weight: 560; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
-.st-run-meta { display: flex; align-items: center; gap: 8px; color: var(--st-muted); font-size: 12px; line-height: 16px; }
-.st-run-status { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
-.st-run-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.st-run-status.is-done { color: var(--st-ok); }
-.st-run-status.is-running { color: var(--st-accent); }
-.st-run-status.is-running::before { animation: st-pulse 1.2s ease-in-out infinite; }
-.st-run-status.is-chat { color: var(--st-muted); }
+.st-run-title { min-width: 0; flex: 1 1 auto; overflow: hidden; font-size: 14px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.st-run-when { flex: 0 0 auto; color: var(--st-muted-soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+.st-run-status { position: relative; display: grid; width: 18px; height: 18px; flex: 0 0 auto; place-items: center; color: var(--st-muted); }
+.st-run-status svg { width: 18px; height: 18px; stroke-width: 2; }
+.st-run-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--st-accent); animation: st-pulse 1.2s ease-in-out infinite; }
 
+/* Под курсором дата уступает место действиям. */
 .st-run-tools { display: none; gap: 2px; padding-right: 4px; }
 .st-run:hover .st-run-tools,
-.st-run:focus-within .st-run-tools { display: flex; }
+.st-run:has(:focus-visible) .st-run-tools { display: flex; }
+.st-run:hover .st-run-when,
+.st-run:has(:focus-visible) .st-run-when { display: none; }
 .st-run-tools button {
   display: grid;
   width: 28px;
@@ -256,9 +280,7 @@
 
 /* ---------- Файлы проекта ---------- */
 
-.st-tree-root { min-height: 30px; color: var(--st-muted); font-size: 12.5px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; }
-.st-tree-root.is-target { color: var(--st-accent); }
-.st-tree-main { min-height: 32px; }
+.st-tree-root.is-target { background: var(--st-hover); }
 
 .st-menu { position: relative; }
 .st-menu-list {
@@ -313,8 +335,10 @@
 
 /* ---------- Ход разбора и готовый отчёт ---------- */
 
-.st-task { display: grid; gap: 8px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 2px solid var(--st-line); }
-.st-task h1 { margin: 0; font-size: 24px; font-weight: 680; line-height: 32px; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.st-task { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 16px; margin-bottom: 28px; }
+.st-task h1,
+.st-task-status { grid-column: 1 / -1; }
+.st-task h1 { margin: 0; font-family: var(--font-serif); font-size: 32px; font-weight: 500; line-height: 40px; letter-spacing: -.015em; overflow-wrap: anywhere; }
 .st-task-state {
   display: inline-flex;
   width: fit-content;
@@ -329,7 +353,7 @@
 .st-task-state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .st-task-state.is-running { background: var(--st-accent-soft); color: var(--st-accent); }
 .st-task-state.is-running::before { animation: st-pulse 1.2s ease-in-out infinite; }
-.st-task-state.is-done { background: #dff1e6; color: var(--st-ok); }
+.st-task-state.is-done { background: var(--st-ok-soft); color: var(--st-ok); }
 /* Моноширинные цифры: счётчик тикает каждую секунду, и на пропорциональных
    цифрах подпись дёргалась бы по ширине на каждом тике. */
 .st-task-time { font-variant-numeric: tabular-nums; }
@@ -337,7 +361,7 @@
 /* Подпись меняется по ходу разбора. Проявление тем же движением, что и меню:
    мгновенная подмена текста читается как сбой отрисовки, а не как новый шаг. */
 .st-task-status-text { display: inline-block; animation: st-rise .16s ease; }
-.st-task-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.st-task-actions { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 2; grid-row: 1; }
 
 /* Только вертикальные отступы: по горизонтали блок центрирует .st-report-body. */
 .st-steps { margin-block: 0 24px; border: 1px solid var(--st-line); border-radius: 12px; background: var(--st-panel); }
@@ -400,7 +424,7 @@
   font-weight: 640;
   line-height: 20px;
 }
-.st-reply-kind { margin: 0; background: #dff1e6; color: var(--st-ok); }
+.st-reply-kind { margin: 0; background: var(--st-ok-soft); color: var(--st-ok); }
 
 .st-reply-report {
   display: grid;
@@ -423,6 +447,139 @@
 .st-chips-label { color: var(--st-muted); font-size: 12.5px; }
 .st-picker-label { margin-right: 4px; color: var(--st-muted); }
 .st-picker-trigger { height: 36px; }
+
+/* ---------- Начало работы ---------- */
+
+.st-home { height: 100%; min-height: 0; overflow-y: auto; padding: 32px; }
+.st-home-inner { display: grid; gap: 14px; width: min(100%, 760px); min-height: 100%; margin: 0 auto; align-content: center; }
+.st-home h1 { margin: 0 0 4px; font-family: var(--font-serif); font-size: 38px; font-weight: 480; line-height: 46px; letter-spacing: -.02em; }
+
+/* Рамку фокуса показывает всё поле целиком, вторая внутри него лишняя. */
+.st .st-composer textarea:focus-visible { box-shadow: none; }
+
+.st-composer.is-large { padding: 0; }
+.st-composer.is-large .st-composer-box { gap: 12px; padding: 18px 12px 12px; box-shadow: var(--st-lift); }
+.st-composer.is-large .st-composer-box:focus-within { box-shadow: var(--st-ring), var(--st-lift); }
+.st-composer.is-large textarea { min-height: 54px; padding: 0 8px; font-size: 17px; line-height: 27px; }
+
+.st-home .st-error { margin: 0; }
+
+/* Материалы — строкой под полем: это то, на чём Lura построит ответ. */
+.st-feed { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 32px; margin: 0; padding: 0 4px; color: var(--st-muted); font-size: 14px; line-height: 20px; }
+.st-feed svg { width: 18px; height: 18px; flex: 0 0 auto; stroke-width: 2; }
+.st-feed .st-link { min-height: 32px; font-weight: 600; }
+.st-home.is-over .st-composer-box { border-color: var(--st-accent); background: var(--st-accent-soft); }
+
+.st-tasks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.st-task-pick {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: 0 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--st-line);
+  border-radius: 12px;
+  background: var(--st-bg);
+  color: var(--st-ink);
+  text-align: left;
+  transition: border-color .12s ease, background-color .12s ease;
+}
+.st-task-pick svg { width: 20px; height: 20px; margin-top: 1px; color: var(--st-accent); stroke-width: 1.8; }
+.st-task-pick strong { display: block; font-size: 15px; font-weight: 600; line-height: 22px; }
+.st-task-pick small { display: block; color: var(--st-muted); font-size: 13px; line-height: 18px; }
+.st-task-pick:hover { border-color: var(--st-accent); }
+
+/* Пример собран из тех же частей, что настоящий отчёт: лист, график, пометки. */
+.st-example { margin-top: 10px; padding: 24px 28px 26px; border: 1px solid var(--st-line); border-radius: 12px; background: var(--st-bg); }
+.st-example header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.st-example h2 { margin: 0; font-family: var(--font-serif); font-size: 21px; font-weight: 520; line-height: 28px; }
+.st-example header span { color: var(--st-muted); font-size: 13px; }
+.st-example-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; margin-top: 14px; }
+.st-example figure { margin: 0; }
+.st-example figcaption { margin-bottom: 8px; color: var(--st-muted); font-size: 13px; }
+.st-example svg { display: block; width: 100%; height: auto; overflow: visible; }
+.st-example-grid { stroke: var(--st-line); }
+.st-example-release { stroke: var(--st-muted); stroke-dasharray: 3 4; }
+.st-example-line { fill: none; stroke: var(--st-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.st-example circle { fill: var(--st-accent); stroke: var(--st-bg); stroke-width: 2; }
+.st-example text { fill: var(--st-ink); font-size: 13px; font-weight: 560; }
+.st-example .report { font-size: 14px; line-height: 20px; }
+.st-example .report-mark { margin-bottom: 12px; }
+.st-example .report-mark:last-child { margin-bottom: 0; }
+
+/* ---------- Предупреждение о настройке ---------- */
+
+.st-notice { margin: 0 0 12px; padding: 10px 14px; border-radius: 8px; background: var(--st-warn-soft); color: var(--st-warn); font-size: 14px; line-height: 20px; }
+.st-home .st-notice { margin: 0; }
+.st-notice summary { width: fit-content; cursor: pointer; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.st-notice p { margin: 0; }
+.st-notice details p { margin-top: 4px; font-size: 13px; }
+
+/* ---------- Пометки достоверности ----------
+
+   Модель обязана назвать, чем подкреплено каждое объяснение. Черта слева
+   делает это видным раньше текста: где факт, где совпадение, где догадка. */
+
+.report-tag { font-weight: 640; }
+.report-tag.is-fact { color: var(--st-fact); }
+.report-tag.is-corr { color: var(--st-corr); }
+.report-tag.is-hypo { color: var(--st-hypo); }
+.report .report-mark { padding: 1px 0 1px 14px; border-left: 3px solid var(--st-line); }
+.report .report-mark.is-fact { border-color: var(--st-fact); }
+.report .report-mark.is-corr { border-color: var(--st-corr); }
+.report .report-mark.is-hypo { border-color: var(--st-hypo); }
+.report ul.has-marks { padding: 0; list-style: none; }
+.report ul.has-marks > li { margin-bottom: 14px; }
+
+/* «Итог»: вывод крупно, остальное — строками с подписью слева. */
+.report-key { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 4px 20px; }
+.report p.report-key,
+.report ul.has-marks > li.report-key { margin: 0; padding: 12px 0; border-top: 1px solid var(--st-line); font-size: 15px; line-height: 23px; }
+.report-key > b { color: var(--st-muted); font-size: 14px; font-weight: 560; }
+.report p.report-key.is-lead,
+.report ul.has-marks > li.report-key.is-lead { display: block; padding: 0 0 18px; border-top: 0; font-size: 19px; line-height: 29px; }
+.report-key.is-lead > b { display: none; }
+/* Подпись ушла в сторону, и фраза после тире стала началом строки. */
+.report-key > span { display: block; }
+.report-key > span::first-letter { text-transform: uppercase; }
+.report a[href^="#section"] { white-space: nowrap; }
+
+.st-context-head h1,
+.st-idle h1 { font-family: var(--font-serif); font-size: 28px; font-weight: 500; line-height: 36px; }
+
+/* ---------- Разговор без отчёта: обсуждение занимает середину ---------- */
+
+@media (min-width: 901px) {
+  .st.is-solo { grid-template-columns: var(--st-explorer-w) var(--st-side-grip-w) 0 0 minmax(0, 1fr); }
+  .st.is-solo .st-main,
+  .st.is-solo .st-grip-panel { visibility: hidden; }
+  .st.is-solo .st-panel-actions { display: none; }
+  .st.is-solo .st-stream,
+  .st.is-solo .st-composer { padding-inline: max(24px, calc((100% - 760px) / 2)); }
+  .st.is-solo .st-stream { padding-top: 24px; }
+  .st.is-solo .st-composer { padding-bottom: 24px; }
+  .st.is-solo .st-said { width: fit-content; max-width: 80%; margin-left: auto; border-radius: 12px; background: var(--st-bg); }
+  .st.is-solo .st-reply-body { padding-inline: 0; }
+  .st.is-solo .st-reply-body .report { font-size: 16px; }
+}
+
+/* Ошибка видна в центре, когда обсуждение спрятано или открыто отдельно. */
+.st-main > .st-error { flex: 0 0 auto; margin: 16px 32px 0; }
+@media (min-width: 901px) {
+  .st:not(.no-panel) .st-main > .st-error { display: none; }
+}
+
+/* Пока Lura работает, осьминог покачивается, а лист уже намечен строками. */
+.st-busy-logo { width: 44px; height: 44px; margin: 8px 0 20px; color: var(--st-accent); animation: st-bob 2.4s ease-in-out infinite; }
+@keyframes st-bob { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .st-busy-logo { animation: none !important; } }
+
+/* Без мыши навести нечем: действия строк видны сразу. */
+@media (hover: none) {
+  .st-run-tools,
+  .st-tree-tools { display: flex; }
+  .st-run-when { display: none; }
+}
 
 /* ---------- Служебное ---------- */
 
@@ -451,12 +608,12 @@
     gap: 4px;
     padding: 8px;
     border-bottom: 1px solid var(--st-line);
-    background: var(--st-panel);
+    background: var(--st-side);
   }
   .st-pane-btn {
     min-height: 40px;
     border: 0;
-    border-radius: 10px;
+    border-radius: 8px;
     background: transparent;
     color: var(--st-muted);
     font-size: 14px;
@@ -475,11 +632,21 @@
   .st[data-pane="chat"] .st-main,
   .st[data-pane="side"] .st-panel,
   .st[data-pane="main"] .st-panel { display: none; }
-  .st-side { border-right: 0; }
-  .st-panel { border-left: 0; }
   /* Свёрнутое на широком экране обсуждение на узком открывается переключателем. */
-  .st.no-panel .st-panel { overflow: visible; opacity: 1; pointer-events: auto; }
+  .st.no-panel .st-panel { visibility: visible; overflow: visible; opacity: 1; pointer-events: auto; }
 
   .st-report-body,
   .st-context { padding: 20px 16px 40px; }
+
+  .st-picker-label { display: none; }
+  .st-home { padding: 24px 16px; }
+  .st-home-inner { align-content: start; }
+  .st-home h1 { margin-top: 12px; font-size: 30px; line-height: 38px; }
+  .st-tasks { grid-template-columns: minmax(0, 1fr); }
+  .st-example { padding: 20px 18px; }
+  .st-sheet { padding: 22px 18px 32px; }
+  .st-task h1 { font-size: 25px; line-height: 32px; }
+  .report-key { grid-template-columns: minmax(0, 1fr); }
+  .st-main > .st-error { margin: 12px 16px 0; }
+  .st-example-body { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }

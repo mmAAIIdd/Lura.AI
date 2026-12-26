@@ -4,33 +4,46 @@
    ними можно двигать, панель — сворачивать. */
 
 .st {
-  /* Фон колонок заметно отличается от белого центра, а линии видны на обоих:
-     прежние #f8f9fb и #e4e6eb давали почти неразличимые края, и три колонки
-     сливались в одно светлое поле. */
+  /* Холодный серый стол, на нём белые листы. --st-bg — это лист: отчёт, поле
+     ввода, карточка; --st-canvas — стол; --st-side — левая колонка. */
   --st-bg: #ffffff;
-  --st-panel: #f1f4f9;
-  --st-sunken: #e2e6ee;
-  --st-hover: #e6eaf2;
-  --st-line: #d3d9e3;
-  --st-line-soft: #e2e6ee;
-  --st-ink: #15171c;
-  --st-muted: #585f6b;
-  /* Приглушённый текст держит 4,5:1 и на белом, и на фоне панели: прежний
-     #878e9a давал 3,3:1, и подписи с инструкциями уходили на второй план. */
-  --st-muted-soft: #6b7280;
-  --st-accent: #1a5fd6;
-  --st-accent-soft: #e8eefb;
+  --st-canvas: #f1f3f6;
+  --st-side: #e8ebf0;
+  --st-panel: #f6f7f9;
+  --st-sunken: #dfe3ea;
+  --st-hover: rgba(18, 24, 38, .055);
+  --st-selected: #ffffff;
+  --st-line: #dce0e6;
+  --st-line-soft: #e8ebf0;
+  /* Край поля ввода: 3:1 к листу, иначе поле не видно. */
+  --st-control: #8a94a3;
+  --st-ink: #121826;
+  --st-muted: #596272;
+  --st-muted-soft: #5f6878;
+  --st-accent: #1f4fd1;
+  --st-accent-hover: #1a43b3;
+  --st-on-accent: #ffffff;
+  --st-accent-soft: #e9eefb;
   --st-danger: #b42318;
-  --st-ok: #197a3d;
-  --st-ring: 0 0 0 3px rgba(26, 95, 214, .16);
-  --st-lift: 0 1px 2px rgba(20, 22, 26, .06), 0 8px 24px rgba(20, 22, 26, .07);
+  --st-danger-soft: #fdf0ee;
+  --st-ok: #13714a;
+  --st-ok-soft: #e0f2e9;
+  --st-warn: #6b4700;
+  --st-warn-soft: #fff4db;
+  /* Насколько можно верить утверждению: факт, совпадение, догадка. */
+  --st-fact: #13714a;
+  --st-corr: #1f4fd1;
+  --st-hypo: #8a5a00;
+  --st-ring: 0 0 0 3px rgba(31, 79, 209, .2);
+  --st-lift: 0 1px 2px rgba(18, 24, 38, .06), 0 10px 28px rgba(18, 24, 38, .09);
+  --st-s1: #1f4fd1; --st-s2: #0f9d7a; --st-s3: #c2410c; --st-s4: #7c3aed; --st-s5: #0891b2; --st-s6: #a16207;
 
   --st-panel-w: 400px;
-  --st-grip-w: 6px;
+  --st-grip-w: 1px;
   /* Левая граница не сворачивается вместе с обсуждением, поэтому её ширина —
      отдельная переменная: --st-grip-w обнуляется, когда панель спрятана. */
-  --st-side-grip-w: 6px;
-  --st-explorer-w: 256px;
+  --st-side-grip-w: 1px;
+  --st-explorer-w: 272px;
 
   display: grid;
   grid-template-columns: var(--st-explorer-w) var(--st-side-grip-w) minmax(0, 1fr) var(--st-grip-w) var(--st-panel-w);
@@ -39,14 +52,16 @@
   height: 100svh;
   overflow: hidden;
   color: var(--st-ink);
-  background: var(--st-bg);
+  background: var(--st-canvas);
   font-size: 15px;
   line-height: 1.55;
   color-scheme: light;
   -webkit-font-smoothing: antialiased;
 }
 
-.st button { font: inherit; color: inherit; cursor: pointer; }
+/* :where обнуляет вес: иначе сброс перебивал цвет и размер, заданные самим
+   кнопкам одним классом, — например, белый текст на синей кнопке. */
+:where(.st) button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- Размерный ряд знаков ----------
 
@@ -69,6 +84,39 @@
    превращает его щупальца в волоски. Толщина задаётся рядом с размером —
    там, где известно, о каком знаке идёт речь. */
 
+.st[data-theme="dark"] {
+  --st-bg: #171c25;
+  --st-canvas: #0f131a;
+  --st-side: #0b0e14;
+  --st-panel: #1c222d;
+  --st-sunken: #2a313d;
+  --st-hover: rgba(232, 236, 243, .07);
+  --st-selected: #1f2632;
+  --st-line: #2a313d;
+  --st-line-soft: #222935;
+  --st-control: #667085;
+  --st-ink: #e8ecf3;
+  --st-muted: #9aa4b5;
+  --st-muted-soft: #8f99aa;
+  --st-accent: #8aabff;
+  --st-accent-hover: #a5beff;
+  --st-on-accent: #0b1020;
+  --st-accent-soft: #1c2740;
+  --st-danger: #ff9a90;
+  --st-danger-soft: #351d1e;
+  --st-ok: #5cc995;
+  --st-ok-soft: #16302a;
+  --st-warn: #f0c870;
+  --st-warn-soft: #2f2712;
+  --st-fact: #5cc995;
+  --st-corr: #8aabff;
+  --st-hypo: #e5b454;
+  --st-ring: 0 0 0 3px rgba(138, 171, 255, .3);
+  --st-lift: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45);
+  --st-s1: #8aabff; --st-s2: #4fd1ac; --st-s3: #fb923c; --st-s4: #b79bff; --st-s5: #4cc3e0; --st-s6: #e5b454;
+  color-scheme: dark;
+}
+
 .st button:disabled { cursor: default; opacity: .4; }
 
 /* Видимая обводка появляется только при управлении с клавиатуры: мышью её
@@ -86,7 +134,7 @@
      остаётся видимой в своём рабочем цвете, а курсор — на месте: состояние
      по-прежнему читается, просто не движется.
      Счётчик времени и метки шагов не анимация: они работают как обычно. */
-  .st-run-status.is-running::before,
+  .st-run-status i,
   .st-task-state.is-running::before,
   .st-step.is-running::before,
   .st-stream > .report > :last-child::after { animation: none !important; }
@@ -94,20 +142,27 @@
 
 .st ::selection { background: rgba(26, 95, 214, .18); }
 .st ::-webkit-scrollbar { width: 11px; height: 11px; }
-.st ::-webkit-scrollbar-thumb { border: 3.5px solid transparent; border-radius: 9px; background-clip: content-box; background-color: #c9ced6; }
-.st ::-webkit-scrollbar-thumb:hover { background-color: #adb4bf; }
+.st ::-webkit-scrollbar-thumb { border: 3.5px solid transparent; border-radius: 8px; background-clip: content-box; background-color: var(--st-control); }
+.st ::-webkit-scrollbar-thumb:hover { background-color: var(--st-muted); }
 
 /* ---------- Центр: ответ ---------- */
 
 /* Центр — полоса вкладок и под ней то, что открыто: файл, разбор или кастомизация. */
-.st-main { display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; background: var(--st-bg); }
+.st-main { display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; background: var(--st-canvas); }
 .st-main-body { flex: 1 1 auto; min-height: 0; }
 
 .st-report { display: grid; grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; }
 /* Поля центра узкие: воздух вокруг колонки текста и так создаёт пустоту, а
    сорок пикселей сверху отодвигали шапку разбора без пользы. */
 .st-report-body { min-height: 0; overflow-y: auto; padding: 24px 32px 64px; }
-.st-report-body > * { width: min(100%, 820px); margin-inline: auto; }
+.st-sheet {
+  width: min(100%, 820px);
+  margin-inline: auto;
+  padding: 36px 44px 48px;
+  border: 1px solid var(--st-line);
+  border-radius: 12px;
+  background: var(--st-bg);
+}
 
 .st-report-sources { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--st-line); }
 .st-report-sources ul { display: grid; gap: 7px; margin: 0; padding-left: 18px; }
@@ -122,7 +177,7 @@
 .st-idle p { margin: 0 0 4px; color: var(--st-muted); font-size: 15px; line-height: 22px; }
 .st-idle code {
   padding: 2px 6px;
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--st-sunken);
   color: var(--st-muted);
   font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
@@ -147,18 +202,19 @@
   cursor: col-resize;
   touch-action: none;
 }
-/* Полоска шириной в шесть пикселей — узкая мишень, поэтому зона захвата
-   выступает за неё в обе стороны, а видимая линия остаётся тонкой. */
-.st-grip::after { content: ""; position: absolute; inset: 0 -3px; }
-.st-grip:hover { background: #9aa1ad; }
-.st-grip.is-dragging { background: #6f7681; }
+/* Линия в один пиксель — слишком узкая мишень, поэтому зона захвата
+   выступает за неё в обе стороны. */
+.st-grip::after { content: ""; position: absolute; inset: 0 -4px; }
+.st-grip:hover { background: var(--st-control); }
+.st-grip.is-dragging { background: var(--st-muted); }
 .st-grip:focus-visible { outline: none; }
 
 /* Свёрнутая панель оставляет свою границу в сетке нулевой ширины, а не
    убирает её: display:none у элемента сетки сдвигает остальные колонки. */
 .st.no-panel .st-grip-panel { background: transparent; pointer-events: none; }
 .st.no-panel .st-grip-panel::after { display: none; }
-.st.no-panel .st-panel { overflow: hidden; border: 0; opacity: 0; pointer-events: none; }
+/* visibility убирает спрятанные кнопки и из обхода табом. */
+.st.no-panel .st-panel { visibility: hidden; overflow: hidden; border: 0; opacity: 0; pointer-events: none; }
 
 body.st-resizing { cursor: col-resize; user-select: none; }
 body.st-resizing iframe { pointer-events: none; }
@@ -173,7 +229,7 @@ body.st-resizing iframe { pointer-events: none; }
   height: 36px;
   place-items: center;
   border: 1px solid var(--st-line);
-  border-radius: 11px;
+  border-radius: 8px;
   background: var(--st-bg);
   color: var(--st-muted);
   box-shadow: var(--st-lift);
@@ -188,8 +244,7 @@ body.st-resizing iframe { pointer-events: none; }
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-height: 0;
-  border-left: 1px solid var(--st-line);
-  background: var(--st-panel);
+  background: var(--st-canvas);
 }
 
 .st-panel-head {
@@ -221,7 +276,7 @@ body.st-resizing iframe { pointer-events: none; }
   flex: 0 0 auto;
   place-items: center;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   background: transparent;
   color: var(--st-muted);
   transition: background-color .12s ease, color .12s ease;
@@ -250,7 +305,7 @@ body.st-resizing iframe { pointer-events: none; }
   justify-content: center;
   gap: 7px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   background: transparent;
   color: var(--st-muted);
   font-size: 13.5px;
@@ -282,17 +337,17 @@ body.st-resizing iframe { pointer-events: none; }
 .st-warn {
   margin: 0 0 12px;
   padding: 9px 12px;
-  border-radius: 10px;
-  background: #fdf3f2;
+  border-radius: 8px;
+  background: var(--st-danger-soft);
   color: var(--st-danger);
   font-size: 13px;
 }
 .st-error {
   margin: 0 0 14px;
   padding: 10px 12px;
-  border: 1px solid #f3c6c2;
-  border-radius: 11px;
-  background: #fdf3f2;
+  border: 1px solid var(--st-danger);
+  border-radius: 8px;
+  background: var(--st-danger-soft);
   color: var(--st-danger);
   font-size: 13.5px;
 }
@@ -382,7 +437,7 @@ body.st-resizing iframe { pointer-events: none; }
   margin-bottom: 10px;
   padding: 0 11px;
   border: 1px solid var(--st-line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--st-bg);
   transition: border-color .12s ease;
 }
@@ -403,7 +458,7 @@ body.st-resizing iframe { pointer-events: none; }
   align-items: center;
   gap: 4px;
   padding-right: 5px;
-  border-radius: 10px;
+  border-radius: 8px;
   transition: background-color .1s ease;
 }
 .st-thread:hover { background: var(--st-hover); }
@@ -431,7 +486,7 @@ body.st-resizing iframe { pointer-events: none; }
   height: 26px;
   place-items: center;
   border: 0;
-  border-radius: 7px;
+  border-radius: 6px;
   background: transparent;
   color: var(--st-muted-soft);
 }
@@ -443,7 +498,7 @@ body.st-resizing iframe { pointer-events: none; }
   height: 38px;
   padding: 0 11px;
   border: 1px solid var(--st-accent);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--st-bg);
   color: var(--st-ink);
   font: inherit;
@@ -460,15 +515,15 @@ body.st-resizing iframe { pointer-events: none; }
   display: grid;
   gap: 7px;
   padding: 11px 11px 9px;
-  border: 1px solid var(--st-line);
-  border-radius: 16px;
+  border: 1px solid var(--st-control);
+  border-radius: 12px;
   background: var(--st-bg);
   transition: border-color .12s ease, box-shadow .12s ease;
 }
-.st-composer-box:focus-within { border-color: var(--st-accent); box-shadow: 0 0 0 3px rgba(26, 95, 214, .1); }
+.st-composer-box:focus-within { border-color: var(--st-accent); box-shadow: var(--st-ring); }
 /* Включённый разбор виден по рамке поля: он стоит минут работы, и спутать его
    с обычным вопросом нельзя. */
-.st-composer-box.is-report { border-color: var(--st-accent); box-shadow: 0 0 0 3px rgba(26, 95, 214, .12); }
+.st-composer-box.is-report { border-color: var(--st-accent); box-shadow: var(--st-ring); }
 
 .st-composer textarea {
   width: 100%;
@@ -495,7 +550,7 @@ body.st-resizing iframe { pointer-events: none; }
   flex: 0 0 auto;
   place-items: center;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   background: transparent;
   color: var(--st-muted);
   transition: background-color .1s ease, color .1s ease;
@@ -522,7 +577,7 @@ body.st-resizing iframe { pointer-events: none; }
   font-size: 12.5px;
 }
 .st-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st-chip button { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: center; border: 0; padding: 0; border-radius: 5px; background: transparent; color: var(--st-muted-soft); }
+.st-chip button { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: center; border: 0; padding: 0; border-radius: 6px; background: transparent; color: var(--st-muted-soft); }
 .st-chip button svg { width: 14px; height: 14px; stroke-width: 2.6; }
 .st-chip button:hover { color: var(--st-danger); }
 
@@ -535,14 +590,14 @@ body.st-resizing iframe { pointer-events: none; }
   border: 0;
   border-radius: 50%;
   background: var(--st-accent);
-  color: #ffffff;
+  color: var(--st-on-accent);
   transition: background-color .12s ease;
 }
 .st-send svg { width: 20px; height: 20px; stroke-width: 1.8; }
-.st-send:hover:not(:disabled) { background: #1550bd; }
+.st-send:hover:not(:disabled) { background: var(--st-accent-hover); }
 .st-send:disabled { background: var(--st-sunken); color: var(--st-muted-soft); }
 .st-send.is-stop { background: var(--st-danger); }
-.st-send.is-stop:hover { background: #9a1e14; }
+.st-send.is-stop:hover { background: var(--st-danger); }
 
 /* ---------- Выбор модели ---------- */
 
@@ -555,7 +610,7 @@ body.st-resizing iframe { pointer-events: none; }
   gap: 3px;
   padding: 0 6px 0 10px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 8px;
   background: transparent;
   color: var(--st-muted);
   font-size: 13px;
@@ -574,7 +629,7 @@ body.st-resizing iframe { pointer-events: none; }
   min-width: 220px;
   padding: 5px;
   border: 1px solid var(--st-line);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--st-bg);
   box-shadow: var(--st-lift);
   outline: none;
@@ -595,7 +650,7 @@ body.st-resizing iframe { pointer-events: none; }
   align-items: start;
   gap: 9px;
   padding: 8px 10px 9px;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
 }
 .st-picker-item.is-active { background: var(--st-sunken); }
@@ -618,9 +673,9 @@ body.st-resizing iframe { pointer-events: none; }
   gap: 13px;
   margin-top: 22px;
   padding: 18px;
-  border: 1px dashed var(--st-line);
-  border-radius: 14px;
-  background: var(--st-panel);
+  border: 1px dashed var(--st-control);
+  border-radius: 12px;
+  background: var(--st-bg);
 }
 .st-dropzone.is-over { border-color: var(--st-accent); background: var(--st-accent-soft); }
 .st-dropzone-main { display: grid; gap: 3px; }
@@ -632,7 +687,7 @@ body.st-resizing iframe { pointer-events: none; }
   min-height: 36px;
   padding: 0 15px;
   border: 1px solid var(--st-line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--st-bg);
   font-size: 14px;
   font-weight: 560;
@@ -648,7 +703,7 @@ body.st-resizing iframe { pointer-events: none; }
   height: 38px;
   padding: 0 12px;
   border: 1px solid var(--st-line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--st-bg);
   color: var(--st-ink);
   font: inherit;
@@ -656,7 +711,7 @@ body.st-resizing iframe { pointer-events: none; }
 }
 .st-linkrow input:focus { outline: none; border-color: var(--st-accent); }
 .st-linkrow input::placeholder { color: var(--st-muted-soft); }
-.st-linkrow button { height: 38px; padding: 0 15px; border: 1px solid var(--st-line); border-radius: 10px; background: var(--st-bg); font-size: 14px; }
+.st-linkrow button { height: 38px; padding: 0 15px; border: 1px solid var(--st-line); border-radius: 8px; background: var(--st-bg); font-size: 14px; }
 .st-linkrow button:hover:not(:disabled) { border-color: var(--st-accent); color: var(--st-accent); }
 
 .st-context-block { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--st-line); }
@@ -665,7 +720,7 @@ body.st-resizing iframe { pointer-events: none; }
 .st-context-empty { margin: 0; color: var(--st-muted-soft); font-size: 13.5px; }
 
 .st-doc-list { display: grid; gap: 7px; }
-.st-doc { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--st-line); border-radius: 12px; background: var(--st-panel); }
+.st-doc { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--st-line); border-radius: 12px; background: var(--st-bg); }
 .st-doc.is-primary { border-color: var(--st-accent); }
 .st-doc-main { display: grid; min-width: 0; gap: 2px; }
 .st-doc-main strong { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
@@ -720,7 +775,7 @@ body.st-resizing iframe { pointer-events: none; }
 .report ul, .report ol { margin: 0 0 16px; padding-left: 21px; }
 .report li { margin-bottom: 7px; }
 .report a { color: var(--st-accent); text-decoration: underline; text-underline-offset: 3px; }
-.report code { padding: 2px 6px; border-radius: 5px; background: var(--st-sunken); font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; font-size: 13.5px; }
+.report code { padding: 2px 6px; border-radius: 6px; background: var(--st-sunken); font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; font-size: 13.5px; }
 .report pre {
   overflow-x: auto;
   margin: 0 0 16px;
@@ -849,7 +904,7 @@ body.st-resizing iframe { pointer-events: none; }
   margin: 16px 0 0;
   padding: 10px 12px;
   border: 1px solid var(--st-line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--st-panel);
   color: var(--st-muted);
   font-size: 13px;

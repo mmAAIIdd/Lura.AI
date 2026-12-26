@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { LuraLogo } from "@/components/lura-logo";
 import { FileExplorer } from "@/components/studio/file-explorer";
 import { FileTabs } from "@/components/studio/file-tabs";
 import { FileView } from "@/components/studio/file-view";
-import { PanelIcon } from "@/components/studio/icons";
+import { ExitIcon, LayersIcon, MoonIcon, NewIcon, PanelIcon, SunIcon } from "@/components/studio/icons";
 import { StudioContext } from "@/components/studio/studio-context";
-import { StudioPanel, type ComposerAttachment } from "@/components/studio/studio-panel";
+import type { ComposerAttachment, ComposerDraft } from "@/components/studio/studio-composer";
+import { StudioHome } from "@/components/studio/studio-home";
+import { StudioPanel } from "@/components/studio/studio-panel";
 import { StudioReport } from "@/components/studio/studio-report";
 import { StudioThreads } from "@/components/studio/studio-threads";
 import { parsePrompt, titleFrom } from "@/lib/studio/command";
@@ -63,8 +65,9 @@ const WIDTH_KEY = "lura.studio.panel";
 /* Границы левой колонки. Уже нижней имена разборов и файлов обрезаются почти
    сразу и дерево перестаёт читаться; шире верхней колонка забирает ширину у
    центра, где лежит сам отчёт. */
-const EXPLORER = { min: 180, max: 480, initial: 256 };
+const EXPLORER = { min: 180, max: 480, initial: 272 };
 const EXPLORER_KEY = "lura.studio.explorer";
+const THEME_KEY = "lura.studio.theme";
 /* Храним снятые галочки, а не поставленные: новый материал сразу участвует в
    разборе, и его не нужно отдельно отмечать после загрузки. */
 const EXCLUDED_KEY = "lura.studio.excluded";
@@ -129,6 +132,9 @@ export function StudioScreen() {
   const [explorerWidth, setExplorerWidth] = useState(EXPLORER.initial);
   const abort = useRef<AbortController | null>(null);
   const shell = useRef<HTMLDivElement>(null);
+  /* Недописанный вопрос переживает переход в материалы и обратно. */
+  const homeDraft = useRef<ComposerDraft>({ text: "", report: false });
+  const [dark, setDark] = useState(false);
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/studio/workspace", { cache: "no-store" });
@@ -207,6 +213,28 @@ export function StudioScreen() {
     }
   }, [panelWidth, explorerWidth, excluded]);
 
+  /* Тема: выбранная здесь, а пока не выбирали — как в системе. До отрисовки,
+     чтобы тёмный экран не вспыхивал белым. */
+  useLayoutEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(THEME_KEY);
+    } catch {
+      /* Хранилище недоступно — остаётся системная тема. */
+    }
+    setDark(saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }, []);
+
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    try {
+      localStorage.setItem(THEME_KEY, next ? "dark" : "light");
+    } catch {
+      /* Не сохранилось — тема продержится до перезагрузки. */
+    }
+  }
+
   const documents = workspace.documents;
   const chosen = documents.filter((document) => !excluded.has(document.id));
   const messages = thread?.messages ?? [];
@@ -220,6 +248,7 @@ export function StudioScreen() {
     setError(null);
     setView("report");
     setPane("main");
+    window.history.replaceState(null, "", "/studio");
   }, []);
 
   useEffect(() => {
@@ -281,7 +310,7 @@ export function StudioScreen() {
 
     await refresh();
     if (problems.length) {
-      setError(`Не загрузились: ${problems.join("; ")}.`);
+      setError(`Не загрузились: ${problems.map((problem) => problem.replace(/\.$/, "")).join("; ")}.`);
       setAnnounce("");
     }
   }
@@ -432,6 +461,9 @@ export function StudioScreen() {
     edge.set((width) => clamp(width + edge.sign * direction * step, edge.min, edge.max));
   }
 
+  /* Разговора ещё нет — в центре начало работы, а обсуждение спрятано. */
+  const home = view === "report" && !messages.length && !live;
+
   /* ---------- Запуск ---------- */
 
   async function run(prompt: string, attachments: ComposerAttachment[], fresh = false) {
@@ -442,10 +474,9 @@ export function StudioScreen() {
     setError(null);
     setLive({ text: "", tools: [], mode: null, startedAt: Date.now() });
     if (!current?.id) setPending(report ? titleFrom(prompt) : null);
-    if (report) {
-      setView("report");
-      setPane("main");
-    }
+    if (report) setPane("main");
+    else setPane("chat");
+    if (report || home) setView("report");
 
     /* Свой запрос показывается сразу: иначе между нажатием и первым событием
        экран выглядит так, будто ничего не приняли. */
@@ -588,6 +619,16 @@ export function StudioScreen() {
     );
   })();
 
+  /* До первого события режим ещё не пришёл, но по запросу он уже известен:
+     иначе экран на мгновение перестроился бы под разговор. */
+  const lastUser = [...messages].reverse().find((message) => message.role === "user");
+  const reporting = Boolean(
+    live && (live.mode === "report" || (live.mode === null && lastUser && parsePrompt(lastUser.text).mode === "report")),
+  );
+  /* Разговор без отчёта: центру показать нечего, и обсуждение занимает его место. */
+  const solo = view === "report" && !home && !shown && !reporting && !tabs.length;
+  const panelVisible = solo || (panelOpen && !home);
+
   let center: React.ReactNode;
   if (view === "context") {
     center = (
@@ -618,7 +659,28 @@ export function StudioScreen() {
     );
   } else if (fileOnScreen) {
     center = null;
-  } else if (live?.mode === "report") {
+  } else if (home) {
+    center = (
+      <StudioHome
+        loaded={loaded}
+        ready={workspace.runtime.ready}
+        ephemeral={workspace.runtime.ephemeral}
+        error={error}
+        busy={busy}
+        chosen={chosen.length}
+        materials={documents.length}
+        showExample={loaded && !workspace.threads.length}
+        model={model}
+        models={workspace.runtime.models}
+        draft={homeDraft}
+        onModel={setModel}
+        onSend={(prompt, attachments) => void run(prompt, attachments)}
+        onStop={() => abort.current?.abort()}
+        onUpload={(files) => uploadMaterials(files)}
+        onOpenMaterials={() => openMaterials(null)}
+      />
+    );
+  } else if (live && reporting) {
     center = (
       <StudioReport
         message={null}
@@ -639,17 +701,13 @@ export function StudioScreen() {
       />
     );
   } else {
-    /* Пустой центр объясняет, чем он станет: без этого белое поле на полэкрана
-       читается как незагрузившаяся страница. */
+    /* Разговор без отчёта занимает середину сам; этот текст виден, только когда
+       рядом открыты файлы, и на узком экране. */
     center = (
       <div className="st-idle">
         <div className="st-idle-inner">
-          <h1>{documents.length ? "Отчёт появится здесь" : "Начните с материалов"}</h1>
-          <p>
-            {documents.length
-              ? "Спросите Lura в обсуждении справа. Для полного разбора с отчётом включите «Разбор» у поля ввода."
-              : "Загрузите отзывы, релиз-ноуты или выгрузку метрик — Lura ответит по ним и соберёт отчёт с основаниями."}
-          </p>
+          <h1>Отчёт появится здесь</h1>
+          <p>Для полного разбора включите «Отчёт» у поля ввода.</p>
         </div>
       </div>
     );
@@ -658,13 +716,14 @@ export function StudioScreen() {
   return (
     <div
       ref={shell}
-      className={cx("st", !panelOpen && "no-panel")}
+      className={cx("st", !panelVisible && "no-panel", solo && "is-solo")}
       data-pane={pane}
+      data-theme={dark ? "dark" : "light"}
       style={
         {
           "--st-explorer-w": `${explorerWidth}px`,
-          "--st-panel-w": panelOpen ? `${panelWidth}px` : "0px",
-          "--st-grip-w": panelOpen ? "6px" : "0px",
+          "--st-panel-w": panelVisible ? `${panelWidth}px` : "0px",
+          "--st-grip-w": panelVisible ? "1px" : "0px",
         } as React.CSSProperties
       }
     >
@@ -688,13 +747,29 @@ export function StudioScreen() {
           <span>Lura</span>
         </div>
 
+        <div className="st-nav">
+          <button type="button" className="st-nav-item" onClick={newAnalysis} disabled={busy} title="Ctrl N">
+            <NewIcon />
+            <span>Новый разбор</span>
+          </button>
+          <button
+            type="button"
+            className={cx("st-nav-item", view === "context" && "is-on")}
+            aria-current={view === "context" ? "page" : undefined}
+            onClick={() => openMaterials(null)}
+          >
+            <LayersIcon />
+            <span>Материалы</span>
+            {documents.length ? <span className="st-nav-count">{documents.length}</span> : null}
+          </button>
+        </div>
+
         <div className="st-side-scroll">
           <StudioThreads
             threads={workspace.threads}
             active={thread?.id || null}
             pending={pending}
             busy={busy}
-            onNew={newAnalysis}
             onOpen={(id) => {
               void openThread(id);
               window.history.replaceState(null, "", `/studio?thread=${id}`);
@@ -713,6 +788,7 @@ export function StudioScreen() {
               if (thread?.id === id) {
                 setThread(null);
                 setSelectedReport(null);
+                window.history.replaceState(null, "", "/studio");
               }
               await refresh();
             }}
@@ -724,6 +800,24 @@ export function StudioScreen() {
             onOpen={openFile}
             onNodes={syncTabs}
           />
+        </div>
+
+        <div className="st-nav st-nav-foot">
+          <button type="button" className="st-nav-item" onClick={toggleTheme}>
+            {dark ? <SunIcon /> : <MoonIcon />}
+            <span>{dark ? "Светлая тема" : "Тёмная тема"}</span>
+          </button>
+          <button
+            type="button"
+            className="st-nav-item"
+            onClick={async () => {
+              await fetch("/auth/signout", { method: "POST" });
+              window.location.href = "/register";
+            }}
+          >
+            <ExitIcon />
+            <span>Выйти</span>
+          </button>
         </div>
       </aside>
 
@@ -751,6 +845,12 @@ export function StudioScreen() {
           />
         ) : null}
 
+        {error && !home ? (
+          <p className="st-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+
         <div className="st-main-body">
           {tabs.map((tab) => (
             <FileView
@@ -770,7 +870,7 @@ export function StudioScreen() {
         role="separator"
         aria-orientation="vertical"
         aria-label="Ширина обсуждения"
-        tabIndex={panelOpen ? 0 : -1}
+        tabIndex={panelVisible && !solo ? 0 : -1}
         onPointerDown={(event) => startResize(event, panelEdge)}
         onKeyDown={(event) => resizeByKey(event, panelEdge)}
       />
@@ -797,13 +897,11 @@ export function StudioScreen() {
         onSend={(prompt, attachments) => void run(prompt, attachments)}
         onStop={() => abort.current?.abort()}
         onCollapse={() => setPanelOpen(false)}
-        onNewThread={newAnalysis}
-        onOpenMaterials={() => openMaterials(null)}
       />
 
       {/* Свёрнутую колонку нужно чем-то вернуть: кнопка, которая её прячет,
           уезжает вместе с ней. */}
-      {!panelOpen ? (
+      {!panelVisible && !home ? (
         <button
           type="button"
           className="st-reveal"

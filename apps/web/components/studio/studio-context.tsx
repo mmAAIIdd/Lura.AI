@@ -126,7 +126,7 @@ export function StudioContext({
         </div>
 
         <div className="st-dropzone-actions">
-          <button className="st-primary" onClick={() => fileInput.current?.click()} disabled={busy || working}>
+          <button className="st-btn st-btn-secondary" onClick={() => fileInput.current?.click()} disabled={busy || working}>
             Выбрать файлы
           </button>
           <label className="st-check">
@@ -164,7 +164,7 @@ export function StudioContext({
             placeholder="…или вставьте ссылку: README, страницу продукта, обзор"
             inputMode="url"
           />
-          <button type="submit" disabled={busy || working || !link.trim()}>
+          <button type="submit" className="st-btn st-btn-secondary" disabled={busy || working || !link.trim()}>
             Добавить
           </button>
         </form>

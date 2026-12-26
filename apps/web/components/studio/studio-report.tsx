@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { LuraLogo } from "@/components/lura-logo";
 import { StopIcon } from "@/components/studio/icons";
 import { ReportMarkdown } from "@/components/studio/report-markdown";
 import { cx } from "@/lib/studio/cx";
@@ -47,6 +48,7 @@ export function StudioReport({ message, streaming, question, onStop, onNew }: Pr
   return (
     <div className="st-report">
       <div className="st-report-body">
+        <article className="st-sheet">
         <header className="st-task">
           <span className="st-task-state is-done">Отчёт готов</span>
           <h1>{question}</h1>
@@ -76,6 +78,7 @@ export function StudioReport({ message, streaming, question, onStop, onNew }: Pr
             </ul>
           </section>
         ) : null}
+        </article>
       </div>
     </div>
   );
@@ -96,6 +99,7 @@ function RunningReport({ streaming, question, onStop }: { streaming: Streaming; 
   return (
     <div className="st-report">
       <div className="st-report-body">
+        <article className="st-sheet">
         <header className="st-task">
           {/* Время рядом с состоянием — единственный признак, отличающий долгий
               разбор от зависшего: Gemini молчит между ходами по несколько секунд. */}
@@ -143,7 +147,18 @@ function RunningReport({ streaming, question, onStop }: { streaming: Streaming; 
           <div className="st-stream">
             <ReportMarkdown source={streaming.text} />
           </div>
-        ) : null}
+        ) : (
+          <div aria-hidden="true">
+            <LuraLogo className="st-busy-logo" />
+            <div className="st-working">
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+          </div>
+        )}
+        </article>
       </div>
     </div>
   );

@@ -23,7 +23,7 @@ import {
 /* Палитра рядов. Порядок не случайный: первый ряд — основной, его и видно
    лучше всего; дальше цвета расходятся по тону, а не по яркости, чтобы
    различались и в чёрно-белой печати отчёта. */
-const SERIES = ["#1a5fd6", "#0f9d7a", "#c2410c", "#7c3aed", "#0891b2", "#a16207"];
+const SERIES = [1, 2, 3, 4, 5, 6].map((index) => `var(--st-s${index})`);
 
 export function ReportChart({ spec }: { spec: ChartSpec }) {
   const clip = useId().replace(/:/g, "");

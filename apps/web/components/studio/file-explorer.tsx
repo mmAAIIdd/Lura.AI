@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
-  ChevronIcon,
   CloseIcon,
+  FileIcon,
   FilePlusIcon,
+  FolderIcon,
+  FolderOpenIcon,
   FolderPlusIcon,
   PencilIcon,
   PlusIcon,
@@ -192,7 +194,7 @@ export function FileExplorer({ openedId, onOpen, onNodes, revision }: Props) {
     if (!draft || draft.parentId !== parentId) return null;
     return (
       <li>
-        <div className="st-tree-row" style={{ paddingLeft: 8 + depth * 14 }}>
+        <div className="st-tree-row" style={{ paddingLeft: 8 + depth * 16 }}>
           <NameInput
             inputRef={input}
             initial=""
@@ -213,8 +215,8 @@ export function FileExplorer({ openedId, onOpen, onNodes, revision }: Props) {
     return (
       <li key={node.id}>
         <div
-          className={cx("st-tree-row", selected === node.id && "is-on")}
-          style={{ paddingLeft: 8 + depth * 14 }}
+          className={cx("st-tree-row", selected === node.id && (folder ? "is-target" : "is-on"))}
+          style={{ paddingLeft: 8 + depth * 16 }}
         >
           <button
             type="button"
@@ -227,8 +229,8 @@ export function FileExplorer({ openedId, onOpen, onNodes, revision }: Props) {
             aria-expanded={folder ? expanded : undefined}
             title={folder ? node.name : `${node.name} — ${node.chars ?? 0} символов`}
           >
-            <span className={cx("st-tree-caret", folder && expanded && "is-open")} aria-hidden="true">
-              {folder ? <ChevronIcon /> : null}
+            <span className="st-tree-icon" aria-hidden="true">
+              {!folder ? <FileIcon /> : expanded ? <FolderOpenIcon /> : <FolderIcon />}
             </span>
             {editing ? null : <span className="st-tree-name">{node.name}</span>}
           </button>
@@ -267,32 +269,35 @@ export function FileExplorer({ openedId, onOpen, onNodes, revision }: Props) {
     );
   }
 
-  const files = nodes.filter((node) => node.kind === "file").length;
-
   return (
     <SideSection
-      title="Файлы проекта"
-      meta={files ? `${files} ${plural(files)}` : undefined}
+      title="Файлы"
       actions={<CreateMenu target={targetLabel} onPick={startDraft} />}
     >
       <div className="st-explorer-body">
-        <button
-          type="button"
-          className={cx("st-tree-root", selected === null && "is-target")}
-          onClick={() => setSelected(null)}
-          title="Выбрать корень проекта: новые документы и папки лягут сюда"
-        >
-          {ROOT_LABEL}
-        </button>
+        {/* Корень нужен как цель, только когда есть папки: без них всё и так ложится сюда. */}
+        {nodes.some((node) => node.kind === "folder") ? (
+          <button
+            type="button"
+            className={cx("st-tree-root", selected === null && "is-target")}
+            onClick={() => setSelected(null)}
+            title="Новые документы и папки лягут в корень проекта"
+          >
+            <span className="st-tree-icon" aria-hidden="true">
+              <FolderIcon />
+            </span>
+            Корень проекта
+          </button>
+        ) : null}
 
         <ul className="st-tree-list">
-          {(children.get(null) ?? []).map((node) => renderRow(node, 1))}
-          {draftRow(null, 1)}
+          {(children.get(null) ?? []).map((node) => renderRow(node, 0))}
+          {draftRow(null, 0)}
         </ul>
 
         {loaded && !nodes.length && !draft ? (
           <p className="st-side-empty">
-            Отчёты разборов появятся здесь сами. Документ или папку можно создать кнопкой «+» у заголовка.
+            Готовые отчёты появятся здесь сами. Свой документ создаёт кнопка «+».
           </p>
         ) : null}
 
@@ -407,21 +412,6 @@ function CreateMenu({ target, onPick }: { target: string; onPick: (kind: StudioN
       ) : null}
     </div>
   );
-}
-
-function plural(count: number): string {
-  const tail = count % 100;
-  if (tail >= 11 && tail <= 14) return "файлов";
-  switch (count % 10) {
-    case 1:
-      return "файл";
-    case 2:
-    case 3:
-    case 4:
-      return "файла";
-    default:
-      return "файлов";
-  }
 }
 
 function countInside(children: Map<string | null, StudioNode[]>, id: string): number {

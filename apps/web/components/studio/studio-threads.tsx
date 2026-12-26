@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { CloseIcon, PencilIcon, PlusIcon, SearchIcon, TrashIcon } from "@/components/studio/icons";
+import { ChatIcon, CloseIcon, FileIcon, PencilIcon, SearchIcon, TrashIcon } from "@/components/studio/icons";
 import { SideSection } from "@/components/studio/side-section";
 import { cx } from "@/lib/studio/cx";
 import type { ThreadSummary } from "@/lib/studio/types";
@@ -22,7 +22,6 @@ type Props = {
   pending: string | null;
   busy: boolean;
   onOpen: (id: string) => void;
-  onNew: () => void;
   onRename: (id: string, title: string) => void;
   onDelete: (id: string) => void;
 };
@@ -30,7 +29,7 @@ type Props = {
 /* Поиск нужен, когда список перестаёт помещаться на экран, а не с первой строки. */
 const SEARCH_FROM = 7;
 
-export function StudioThreads({ threads, active, pending, busy, onOpen, onNew, onRename, onDelete }: Props) {
+export function StudioThreads({ threads, active, pending, busy, onOpen, onRename, onDelete }: Props) {
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -45,21 +44,7 @@ export function StudioThreads({ threads, active, pending, busy, onOpen, onNew, o
   }
 
   return (
-    <SideSection
-      title="Разборы"
-      actions={
-        <button
-          type="button"
-          className="st-side-icon"
-          onClick={onNew}
-          disabled={busy}
-          aria-label="Новый разбор"
-          data-tip="Новый разбор"
-        >
-          <PlusIcon />
-        </button>
-      }
-    >
+    <SideSection title="Разборы">
       {threads.length >= SEARCH_FROM ? (
         <div className="st-side-search">
           <SearchIcon />
@@ -81,10 +66,8 @@ export function StudioThreads({ threads, active, pending, busy, onOpen, onNew, o
         {pending ? (
           <li className="st-run is-active">
             <div className="st-run-open" aria-current="true">
+              <Status kind="running" />
               <span className="st-run-title">{pending}</span>
-              <span className="st-run-meta">
-                <Status kind="running" />
-              </span>
             </div>
           </li>
         ) : null}
@@ -115,11 +98,9 @@ export function StudioThreads({ threads, active, pending, busy, onOpen, onNew, o
                 aria-current={active === thread.id ? "true" : undefined}
                 title={thread.title}
               >
+                <Status kind={busy && active === thread.id ? "running" : thread.reports ? "done" : "chat"} />
                 <span className="st-run-title">{thread.title}</span>
-                <span className="st-run-meta">
-                  <Status kind={busy && active === thread.id ? "running" : thread.reports ? "done" : "chat"} />
-                  <span>{when(thread.updatedAt)}</span>
-                </span>
+                <span className="st-run-when">{when(thread.updatedAt)}</span>
               </button>
               <span className="st-run-tools">
                 <button
@@ -150,16 +131,22 @@ export function StudioThreads({ threads, active, pending, busy, onOpen, onNew, o
       </ul>
 
       {!threads.length && !pending ? (
-        <p className="st-side-empty">Здесь появятся разборы — с названием, статусом и датой.</p>
+        <p className="st-side-empty">Пока пусто. Задайте вопрос — разбор появится здесь.</p>
       ) : null}
       {needle && !visible.length ? <p className="st-side-empty">Ничего не нашлось.</p> : null}
     </SideSection>
   );
 }
 
+/** Статус знаком: лист — отчёт готов, реплика — разговор, точка — идёт сейчас. */
 function Status({ kind }: { kind: "running" | "done" | "chat" }) {
   const label = kind === "running" ? "Выполняется" : kind === "done" ? "Отчёт готов" : "Разговор";
-  return <span className={cx("st-run-status", `is-${kind}`)}>{label}</span>;
+  return (
+    <span className={cx("st-run-status", `is-${kind}`)}>
+      {kind === "running" ? <i aria-hidden="true" /> : kind === "done" ? <FileIcon /> : <ChatIcon />}
+      <span className="st-sr">{label}: </span>
+    </span>
+  );
 }
 
 /** Сегодняшнее — временем, остальное — датой: «14:05» или «9 сент.». */

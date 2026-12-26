@@ -15,12 +15,43 @@ import { parseChartSpec, parseTableSpec } from "@/lib/studio/chart";
  * видов блоков. Ничего не вставляется как HTML.
  */
 
+/* Пометки достоверности и подписи «Итога» заданы контрактом вывода в
+   lib/studio/prompt.ts. Их нет — текст выводится обычным абзацем. */
+const MARKS: Record<string, string> = { Факт: "is-fact", Корреляция: "is-corr", Гипотеза: "is-hypo" };
+const LABELLED =
+  /^\*\*(Факт|Корреляция|Гипотеза|Вывод|Основания|Ограничения|Гипотезы|Следующий шаг)[.:]?\*\*[.:]?\s*(?:[—–-]\s*)?/;
+
+type Labelled = { className: string; body: ReactNode };
+
+function labelled(text: string): Labelled | null {
+  const match = LABELLED.exec(text);
+  if (!match) return null;
+  const mark = MARKS[match[1]];
+  if (mark) return { className: `report-mark ${mark}`, body: renderInline(text) };
+  const rest = text.slice(match[0].length);
+  return {
+    className: match[1] === "Вывод" ? "report-key is-lead" : "report-key",
+    body: (
+      <>
+        <b>{match[1]}</b>
+        <span>{renderInline(rest)}</span>
+      </>
+    ),
+  };
+}
+
 const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*|\[[^\]]+\]\([^)\s]+\))/g;
 
 function renderInline(text: string): ReactNode[] {
   return text.split(INLINE).filter(Boolean).map((token, index) => {
     if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
-      return <strong key={index}>{token.slice(2, -2)}</strong>;
+      const inner = token.slice(2, -2);
+      const mark = MARKS[inner.replace(/[.:]$/, "")];
+      return (
+        <strong key={index} className={mark ? `report-tag ${mark}` : undefined}>
+          {inner}
+        </strong>
+      );
     }
     if (token.startsWith("`") && token.endsWith("`") && token.length > 2) {
       return <code key={index}>{token.slice(1, -1)}</code>;
@@ -189,6 +220,8 @@ function parseBlocks(source: string): Block[] {
       continue;
     }
 
+    /* Подписанные строки идут подряд без пустой между ними — каждая сама по себе. */
+    if (LABELLED.test(trimmed)) flush();
     paragraph.push(trimmed);
   }
 
@@ -224,13 +257,15 @@ export function ReportMarkdown({ source }: { source: string }) {
               </ol>
             );
           }
-          const Tag = "ul";
+          const rows = block.items.map(labelled);
           return (
-            <Tag key={index}>
+            <ul key={index} className={rows.every(Boolean) ? "has-marks" : undefined}>
               {block.items.map((item, position) => (
-                <li key={position}>{renderInline(item)}</li>
+                <li key={position} className={rows.every(Boolean) ? rows[position]?.className : undefined}>
+                  {rows.every(Boolean) ? rows[position]?.body : renderInline(item)}
+                </li>
               ))}
-            </Tag>
+            </ul>
           );
         }
         if (block.kind === "table") {
@@ -272,7 +307,12 @@ export function ReportMarkdown({ source }: { source: string }) {
         if (block.kind === "code") return <pre key={index}>{block.text}</pre>;
         if (block.kind === "quote") return <blockquote key={index}>{renderInline(block.text)}</blockquote>;
         if (block.kind === "rule") return <hr key={index} />;
-        return <p key={index}>{renderInline(block.text)}</p>;
+        const row = labelled(block.text);
+        return (
+          <p key={index} className={row?.className}>
+            {row ? row.body : renderInline(block.text)}
+          </p>
+        );
       })}
     </div>
   );
